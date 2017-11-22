@@ -41,8 +41,8 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  ```c#
  interface IStream
  {
- 		int Read(byte[] ABuffer, int AOffset, int ACount);
- 		int Write(byte[] ABuffer, int AOffset, int ACount);
+ 	int Read(byte[] ABuffer, int AOffset, int ACount);
+ 	int Write(byte[] ABuffer, int AOffset, int ACount);
  }
  ```
  Prefer:
@@ -51,12 +51,12 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  
  interface IReadable : IStream
  {
- 		int Read(byte[] ABuffer, int AOffset, int ACount);
+ 	int Read(byte[] ABuffer, int AOffset, int ACount);
  }
  
  interface IWriteable : IStream
  {
- 		int Write(byte[] ABuffer, int AOffset, int ACount);
+ 	int Write(byte[] ABuffer, int AOffset, int ACount);
  }
  ```
 
@@ -66,12 +66,12 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  ```c#
  void Func(object AObject, int AParam)
  {
- 		if (AObject == null)
- 			throw new ArgumentNullException(
- 				"non conformant name",
- 				"non conformant message");
+ 	if (AObject == null)
+ 		throw new ArgumentNullException(
+ 			"non conformant name",
+ 			"non conformant message");
  
- 		Console.WriteLine("{0} {1}", AObject, AParam);
+ 	Console.WriteLine("{0} {1}", AObject, AParam);
  }
  ```
  Prefer:
@@ -79,8 +79,8 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  [ContractAttribute("AObject: null => halt")]
  void Func([NotNull] object AObject, int AParam)
  {
- 		Require.NotNull(AObject, nameof(AObject));
- 		// *snip*
+ 	Require.NotNull(AObject, nameof(AObject));
+ 	// *snip*
  }
  ```
 
@@ -90,26 +90,26 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  ```c#
  interface IProvider<T>
  {
- 		T Get(int AId);
- 		T GetOrSetDefault(int AId, T ADefault = default(T));
- 		
- 		void Set(int AId, T AValue);
+ 	T Get(int AId);
+ 	T GetOrSetDefault(int AId, T ADefault = default(T));
+ 	
+ 	void Set(int AId, T AValue);
  }
  ```
  Prefer:
  ```c#
  interface IProvider<T>
  {
- 		Optional<T> Get(int AId);
- 		void Set(int AId, T AValue);
+ 	Optional<T> Get(int AId);
+ 	void Set(int AId, T AValue);
  }
  
  static class ProviderExtensions
  {
- 		public static T GetOrSetDefault<T>(this IProvider<T> AProvider, int AId, T ADefault = default(T))
-		 {
-			 // *snip*
-		 }
+ 	public static T GetOrSetDefault<T>(this IProvider<T> AProvider, int AId, T ADefault = default(T))
+ 	{
+ 		// *snip*
+ 	}
  }
  ```
 
@@ -123,26 +123,26 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  ```c#
  void Do(int[] AArray, int AOffset, int ALength)
  {
-		 if (AArray == null)
-			 throw new ArgumentNullException();
-		 if (AOffset < 0 || AOffset >= AArray.Length)
-			 throw new ArgumentOutOfRangeException();
-		 if (ALength < 0)
-			 throw new ArgumentException();
-		 if (AOffset + ALength > AArray.Length)
-			 throw new ArgumentException();
-		 if (ALength > FArray.Length)
-			 throw new ArgumentException();
-
-		 Array.Copy(AArray, AOffset, FArray, 0, ALength);
-	}			 
+ 	if (AArray == null)
+ 		throw new ArgumentNullException();
+ 	if (AOffset < 0 || AOffset >= AArray.Length)
+ 		throw new ArgumentOutOfRangeException();
+ 	if (ALength < 0)
+ 		throw new ArgumentException();
+ 	if (AOffset + ALength > AArray.Length)
+ 		throw new ArgumentException();
+ 	if (ALength > FArray.Length)
+ 		throw new ArgumentException();
+ 
+ 	Array.Copy(AArray, AOffset, FArray, 0, ALength);
+ }			 
  ```
  Prefer:
  ```c#
  void Do(int[] AArray, int AOffset, int ALength)
  {
-		 // Array.Copy ensures all that by definition.
-		 Array.Copy(AArray, AOffset, FArray, 0, ALength);
+ 	// Array.Copy ensures all that by definition.
+ 	Array.Copy(AArray, AOffset, FArray, 0, ALength);
  }
  ```
 
@@ -152,20 +152,20 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  ```c#
  string Get(int AId)
  {
-		 if (!Contains(AId))
-		 	throw new KeyNotFoundException();
-
-		 return FMap[AId];
+ 	if (!Contains(AId))
+ 		throw new KeyNotFoundException();
+ 
+ 	return FMap[AId];
  }
  ```
  Prefer:
  ```c#
  Optional<string> Get(int AId)
  {
-		 if (!Contains(AId))
-			 return Optional.Absent<string>();
-
-		 return FMap[AId];
+ 	if (!Contains(AId))
+ 		return Optional.Absent<string>();
+ 
+ 	return FMap[AId];
  }
  ```
 
@@ -175,24 +175,24 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  ```c#
  interface IIndexed<T>
  {
-	 	Optional<T> Get(int AIndex);
-
-		Optional<T> this[int Aindex] { get; } 
+ 	Optional<T> Get(int AIndex);
+ 
+ 	Optional<T> this[int Aindex] { get; } 
  }
  ```
  Avoid the duplication and add convenienve for fluent usage by using:
  ```c#
  interface IIndexed<T>
  {
-		 Optional<T> Get(int AIndex);
-
-		 // Cannot be implemented as an extension.
-		 // Use as a shorthand for Get(AIndex).Value throwing an error if not present.
-		 // Allows the user to assume in safe context instead of checking.
-		 T this[int AIndex] { get; }
+ 	Optional<T> Get(int AIndex);
+ 
+ 	// Cannot be implemented as an extension.
+ 	// Use as a shorthand for Get(AIndex).Value throwing an error if not present.
+ 	// Allows the user to assume in safe context instead of checking.
+ 	T this[int AIndex] { get; }
  }
  ```
-  (The same applies to i.e. the implicit casts of `Optional<T>`.)
+ (The same applies to i.e. the implicit casts of `Optional<T>`.)
 
 ### Reliability
 
