@@ -1,18 +1,12 @@
-# Whetstone
-
 Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frameworks that aims to provide reliable extensions and alternatives to built-in types while remaining mostly compatible to established interfaces.
-
-## Contents
-
-[TOC]
 
 ## Philosophy
 
-### Explicitness
+### Explicit
 
 >Any interface defined in Whetstone clearly defines it's responsibilities and contracts fitted to the specific task, allowing the maximum amount of variance possible without causing ambiguity.
 
-1. Leverage explicit typing and constructs where possible / feasible.
+#### 1. Leverage explicit typing and constructs where possible / feasible.
 
  Avoid:
  ```c#
@@ -23,7 +17,7 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  void FillRect(Rectangle ARect, Color AColor);
  ```
 
-2. Eliminate as many unnecessary arguments from functions as possible by turning them into states if the use case allows.
+#### 2. Eliminate as many unnecessary arguments from functions as possible by turning them into states if the use case allows.
 
  Avoid:
  ```c#
@@ -35,7 +29,7 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  void Write(decimal AObject);
  ```
 
-3. Limit _interfaces_ to guaranteed functionality where possible in favour of "optional" implementations.
+#### 3. Limit _interfaces_ to guaranteed functionality where possible in favour of "optional" implementations.
 
  Avoid:
  ```c#
@@ -60,7 +54,7 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  }
  ```
 
-4. Use well-known concepts to express contracts and stick to centralized approaches in these cases.
+#### 4. Use well-known concepts to express contracts and stick to centralized approaches in these cases.
 
  Avoid:
  ```c#
@@ -84,7 +78,7 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  }
  ```
 
-5. Have minimal interfaces and ship derivable methods using extensions and / or wrappers.
+#### 5. Have minimal interfaces and ship derivable methods using extensions and / or wrappers.
 
  Avoid:
  ```c#
@@ -107,17 +101,15 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  static class ProviderExtensions
  {
  	public static T GetOrSetDefault<T>(this IProvider<T> AProvider, int AId, T ADefault = default(T))
- 	{
- 		// *snip*
- 	}
+ 	{ }
  }
  ```
 
-### Tolerance
+### Tolerant
 
 >Extensive call-site (pre- and post-) checking, exceptions and other extraordinary control flow are to be avoided in favour of interfaces with as few possible handling paths as possible.
 
-1. Only perform argument validation when necessary; delegating to a fail-fast methods reduces duplication.
+#### 1. Only perform argument validation when necessary; delegating to a fail-fast methods reduces duplication.
 
  Avoid:
  ```c#
@@ -146,7 +138,7 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  }
  ```
 
-2. Use return value semantics; i.e. prefer `Optional<T>` instead of errors where expected.
+#### 2. Use return value semantics; i.e. prefer `Optional<T>` instead of errors where expected.
 
  Avoid:
  ```c#
@@ -169,7 +161,7 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  }
  ```
 
-3. Allow the user to use tolerance "optionally" in contexts where the application permits it.
+#### 3. Provide intolerant variants to be in contexts where the application sematically requires them.
 
  Instead of:
  ```c#
@@ -186,7 +178,7 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  {
  	Optional<T> Get(int AIndex);
  
- 	// Cannot be implemented as an extension.
+ 	// Cannot be implemented as an extension!
  	// Use as a shorthand for Get(AIndex).Value throwing an error if not present.
  	// Allows the user to assume in safe context instead of checking.
  	T this[int AIndex] { get; }
@@ -194,13 +186,49 @@ Whetstone is a .NET Library written in C# for the .NET 4.6 / .NET Core 2.0 frame
  ```
  (The same applies to i.e. the implicit casts of `Optional<T>`.)
 
-### Reliability
+### Reliable
 
 >For any mechanism provided by Whetstone there exists a completely defined behaviour, including contracts and exceptions, which is independent of implementation. The shadowing of underlying behaviour in preference of compliant behaviour outweighs performance considerations.
 
-### Completeness
+See the Explicit.4 section for an example of allowed exceptions.
+
+If a method has multiple points of failure, the responsibility for the error is not clearly assignable or other non-pure work is executed before the failue, always provide seperate checks.
+
+### Complete
 
 >For any problem modeled in Whetstone the library either provides a complete ecosystem of all required parts, or remains compatible and extends open existing interfaces of .NET that are compliant with the Library design.
+
+#### 1. Compliant existing types are fine to use, but prefer own implementation if deviations violate previous rules.
+
+ Avoid:
+ ```c#
+ class MyReadOnlyCollection<T> : System.Collections.Generic.ICollection<T>
+ { }
+ ```
+ Prefer:
+ ```c#
+ class MyReadOnlyCollection<T> : Whetstone.Collections.ICollection<T>
+ { }
+ ```
+
+#### 2. Avoid breaking extremely common patterns in C# development by introducing incompatible interfaces when not necessary.
+
+ Avoid:
+ ```c#
+ class MyCollection<T> : IIterable<T>
+ { }
+
+ var coll = new MyCollection<int>();
+ var sum = Iterable.Accumulate(coll, 0, (X, Y) => X + Y);
+ ```
+ Prefer:
+ ```c#
+ class MyCollection<T> : IEnumerable<T>
+ { }
+
+ var coll = new MyCollection<T>();
+ var sum = coll.Sum();
+ ```
 
 ## Style guidelines
 
@@ -213,16 +241,16 @@ Struct 			| `UpperCamelCase`
 Enum			| `UpperCamelCase`
 Interface		| `IUpperCamelCase`
 Namespace 		| `UpperCamelCase`
---- | ---
+___ | ___
 Static fields 		| `_FUpperCamelCase` or ´UpperCamelCase´
 Constants		| `C_UpperCamelCase` or `UpperCamelCase`
 Instance fields		| `FUpperCamelCase`
---- | ---
+___ | ___
 Method parameters 	| `AUpperCamelCase`
 Method names 		| `UpperCamelCase`
---- | ---
+___ | ___
 Property names		| `UpperCamelCase`
---- | ---
+___ | ___
 Local variables		| (type prefixed) `lowerCamelCase`
 Lambda arguments	| `UPPER_CASE` or `AUpperCamelCase`
 
@@ -230,19 +258,19 @@ Type annotations are preffered but context dependent. Use to illustrate the requ
 
 Type | prefix
 ---: | :---
-number in $\mathbb{Z}$	| `i` (restrict with `8`, `16`, `32` or `64`)
-number in $\mathbb{N}$	| `n` (restrict with `8`, `16`, `32` or `64`)
-number in $\mathbb{R}$	| `r` (optionally use `f`, `d`, `m`)
---- | ---
-`bool`					| `b`
-`char`					| `c`
-`string`				| `s`
-`object`				| `o`
---- | ---
-Concrete type			| "Initials" in lower-case
-`IList`					| `il`
-`IConfigProvider`		| `icp`
-`MyCustomHandler`		| `mch`
+integral numbers	| `i` (restrict with `8`, `16`, `32` or `64`)
+natural numbers		| `n` (restrict with `8`, `16`, `32` or `64`)
+real numbers		| `r` (optionally use `f`, `d`, `m`)
+___ | ___
+**`bool`**		| `b`
+**`char`**		| `c`
+**`string`**		| `s`
+**`object`**		| `o`
+___ | ___
+Concrete type		| "Initials" in lower-case
+`IList`			| `il`
+`IConfigProvider`	| `icp`
+`MyCustomHandler`	| `mch`
 
 On collisions with basic type prefixes, either prefer a less-general prefix or tolerate if usage makes this evident.
 
@@ -259,5 +287,5 @@ On collisions with basic type prefixes, either prefer a less-general prefix or t
 
 * Usage of var is permitted, as long as a type requirement is prefixed to the variable name.
 * Refer to CRT types using their **keyword** instead of their box type (always).
-* `this` and static type qualifiers are optional.
+* **`this`** and static type qualifiers are optional.
 
