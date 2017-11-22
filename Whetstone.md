@@ -267,6 +267,9 @@ ___ | ___
 **`string`**		| `s`
 **`object`**		| `o`
 ___ | ___
+`T`			| `t`
+`T[]`			| `a` concatenated with the prefix for `T`
+___ | ___
 Concrete type		| "Initials" in lower-case
 `IList`			| `il`
 `IConfigProvider`	| `icp`
